@@ -1,35 +1,61 @@
 <!DOCTYPE html>
-<html>
-<head>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SomaPlus</title>
-<style>
-body{font-family:Arial;background:#F2F2F2;padding:20px;text-align:center}
-.box{background:white;padding:20px;border-radius:15px;margin:10px}
-button{background:#0F3D2E;color:white;padding:12px 20px;border:none;border-radius:10px;width:100%;margin:5px}
-input{width:90%;padding:12px;margin:5px;border-radius:10px;border:1px solid #ccc}
-</style>
-</head>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>SomaPlus - Secondary</title>
+<style>body{font-family:Arial;background:#F2F2F2;padding:15px;text-align:center} .box{background:white;padding:18px;border-radius:15px;margin:10px} button{background:#0F3D2E;color:white;padding:12px;border:none;border-radius:10px;width:100%;margin:5px} input,select{width:92%;padding:12px;margin:5px;border-radius:10px;border:1px solid #ccc}</style></head>
 <body>
-<h1>SomaPlus</h1>
-<p>Jaza Mara 1 - Inafika Sehemu 3</p>
-<div class="box">
-<h3>Login - SomaPlus</h3>
-<input placeholder="Admission No / Simu / Email">
-<input type="password" placeholder="Password">
-<button onclick="alert('Karibu SomaPlus!')">INGIA</button>
-<button style="background:#1565C0" onclick="alert('Jisajili kwa Adm No 1001')">JISAJILI</button>
+<h1>SomaPlus</h1><p>Secondary - Form 1 hadi Form 4</p>
+
+<div id="loginBox" class="box">
+<h3>INGIA / JISAJILI</h3>
+<select id="role"><option value="Mzazi">Mzazi</option><option value="Mwalimu">Mwalimu</option><option value="Shule">Shule</option><option value="Parokia">Parokia</option></select>
+<select id="form"><option>Form 1</option><option>Form 2</option><option>Form 3</option><option>Form 4</option></select>
+<input id="name" placeholder="Jina lako">
+<input id="phone" placeholder="Admission No / Simu">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">INGIA</button>
+<p style="font-size:12px">Mara ya kwanza ukiingia akaunti inaundwa yenyewe</p>
 </div>
-<div class="box">
-<h3>Mwalimu - Darasa 4A - Maths</h3>
-<p>Juma John - <input placeholder="78" style="width:60px"></p>
-<p>Amina Ali - <input placeholder="85" style="width:60px"></p>
-<button>SAVE - Tuma kwa Mzazi, Shule, Parokia</button>
+
+<div id="dash" class="box" style="display:none">
+<h3 id="welcome"></h3><p id="info"></p>
+<div id="teacherBox" style="display:none">
+<h4>Mwalimu - Weka Alama</h4>
+<select id="subject"><option>Mathematics</option><option>English</option><option>Kiswahili</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>History</option><option>Geography</option><option>Civics</option></select>
+<input id="sName" placeholder="Jina la Mwanafunzi">
+<input id="sMark" type="number" placeholder="Alama 0-100">
+<button onclick="saveMark()">SAVE - Tuma kwa Mzazi, Shule, Parokia</button>
 </div>
-<div class="box">
-<h3>Mzazi - Juma John - 4A</h3>
-<p>Ada: Amemaliza | Nafasi: 3/40</p>
-<p>Maths 78, Kiswahili 85</p>
+<div id="list"></div>
+<button style="background:#c62828" onclick="logout()">TOKA</button>
 </div>
-</body>
-</html>
+
+<script>
+let marks=JSON.parse(localStorage.getItem('marks')||'[]');
+function login(){
+let n=document.getElementById('name').value, p=document.getElementById('phone').value, r=document.getElementById('role').value, f=document.getElementById('form').value;
+if(!n||!p){alert('Jaza Jina na Adm No / Simu');return;}
+localStorage.setItem('user',JSON.stringify({n,p,r,f})); showDash();
+}
+function showDash(){
+let u=JSON.parse(localStorage.getItem('user')||'null'); if(!u) return;
+document.getElementById('loginBox').style.display='none';
+document.getElementById('dash').style.display='block';
+document.getElementById('welcome').innerText='Karibu '+u.n+' - '+u.r+' - '+u.f;
+if(u.r=='Mwalimu') document.getElementById('teacherBox').style.display='block';
+if(u.r=='Mzazi') document.getElementById('info').innerText='Mtoto: '+u.n+' - '+u.f+' | Ada: Amemaliza | Nafasi: 3/40';
+if(u.r=='Shule') document.getElementById('info').innerText='Shule - '+u.f+' | Wanafunzi: 120 | Ufaulu: 85%';
+if(u.r=='Parokia') document.getElementById('info').innerText='Parokia - Shule 3 - Wanafunzi 350 - '+u.f;
+render();
+}
+function saveMark(){
+let sn=document.getElementById('sName').value, sm=document.getElementById('sMark').value, sub=document.getElementById('subject').value, f=document.getElementById('form').value;
+if(!sn||!sm){alert('Jaza jina na alama');return;}
+marks.push({n:sn,m:sm,s:sub,f:f}); localStorage.setItem('marks',JSON.stringify(marks));
+alert('Imetumwa kwa Mzazi, Shule na Parokia!'); render();
+}
+function render(){
+let h='<h4>Matokeo</h4>'; marks.forEach(x=>{h+='<p>'+x.n+' - '+x.f+' - '+x.s+': '+x.m+'</p>'});
+if(marks.length==0) h+='<p>Hakuna alama bado</p>'; document.getElementById('list').innerHTML=h;
+}
+function logout(){localStorage.removeItem('user'); location.reload();}
+showDash();
+</script></body></html>
