@@ -1,60 +1,93 @@
 <!DOCTYPE html>
-<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>SomaPlus - Secondary</title>
-<style>body{font-family:Arial;background:#F2F2F2;padding:15px;text-align:center} .box{background:white;padding:18px;border-radius:15px;margin:10px} button{background:#0F3D2E;color:white;padding:12px;border:none;border-radius:10px;width:100%;margin:5px} input,select{width:92%;padding:12px;margin:5px;border-radius:10px;border:1px solid #ccc}</style></head>
+<html><head><meta name="viewport" content="width=device-width, initial-scale=1"><title>SomaPlus Secondary</title>
+<style>body{font-family:Arial;background:#F2F2F2;padding:12px} .box{background:white;padding:16px;border-radius:15px;margin:8px} button{background:#0F3D2E;color:white;padding:12px;border:none;border-radius:10px;width:100%;margin:4px} input,select{width:94%;padding:11px;margin:4px;border-radius:10px;border:1px solid #ccc} table{width:100%;border-collapse:collapse} td,th{border:1px solid #ddd;padding:6px;font-size:13px} h1{text-align:center}</style></head>
 <body>
-<h1>SomaPlus</h1><p>Secondary - Form 1 hadi Form 4</p>
+<h1>SomaPlus</h1><p style="text-align:center">Secondary - Form 1 hadi Form 4</p>
 
 <div id="loginBox" class="box">
-<h3>INGIA / JISAJILI</h3>
-<select id="role"><option value="Mzazi">Mzazi</option><option value="Mwalimu">Mwalimu</option><option value="Shule">Shule</option><option value="Parokia">Parokia</option></select>
+<h3>INGIA</h3>
+<select id="role"><option>Mwalimu</option><option>Mwanafunzi</option><option>Mzazi</option><option>Mwasibu</option><option>Mkuu wa Shule</option><option>Parokia</option></select>
 <select id="form"><option>Form 1</option><option>Form 2</option><option>Form 3</option><option>Form 4</option></select>
 <input id="name" placeholder="Jina lako">
-<input id="phone" placeholder="Admission No / Simu">
+<input id="adm" placeholder="Admission No / Staff No">
 <input id="pass" type="password" placeholder="Password">
 <button onclick="login()">INGIA</button>
-<p style="font-size:12px">Mara ya kwanza ukiingia akaunti inaundwa yenyewe</p>
 </div>
 
 <div id="dash" class="box" style="display:none">
-<h3 id="welcome"></h3><p id="info"></p>
+<h3 id="welcome"></h3><p id="myAdm" style="color:#1565C0;font-weight:bold"></p><p id="info"></p>
+
+<!-- MWALIMU -->
 <div id="teacherBox" style="display:none">
-<h4>Mwalimu - Weka Alama</h4>
+<h4>Mwalimu - Chagua Mwanafunzi Kwenye List</h4>
 <select id="subject"><option>Mathematics</option><option>English</option><option>Kiswahili</option><option>Biology</option><option>Chemistry</option><option>Physics</option><option>History</option><option>Geography</option><option>Civics</option></select>
-<input id="sName" placeholder="Jina la Mwanafunzi">
+<select id="studentSelect" onchange="showAdm()"></select>
+<p id="selAdm"></p>
 <input id="sMark" type="number" placeholder="Alama 0-100">
-<button onclick="saveMark()">SAVE - Tuma kwa Mzazi, Shule, Parokia</button>
+<button onclick="saveMark()">SAVE - Tuma kwa Mzazi, Mkuu, Parokia</button>
 </div>
+
+<!-- MWASIBU -->
+<div id="accBox" style="display:none">
+<h4>Mwasibu - Ada</h4>
+<select id="accStudent"></select>
+<select id="feeStatus"><option>Amemaliza</option><option>Nusu</option><option>Hajamaliza</option></select>
+<button onclick="saveFee()">SAVE Ada</button>
+</div>
+
 <div id="list"></div>
 <button style="background:#c62828" onclick="logout()">TOKA</button>
 </div>
 
 <script>
+let students={
+"Form 1":[{n:"Amina Ali",adm:"F1-001"},{n:"Juma John",adm:"F1-002"},{n:"Neema Peter",adm:"F1-003"},{n:"Baraka Musa",adm:"F1-004"},{n:"Zawadi Paul",adm:"F1-005"}],
+"Form 2":[{n:"Amina Ali",adm:"F2-001"},{n:"Juma John",adm:"F2-002"},{n:"Neema Peter",adm:"F2-003"},{n:"Baraka Musa",adm:"F2-004"},{n:"Zawadi Paul",adm:"F2-005"}],
+"Form 3":[{n:"Amina Ali",adm:"F3-001"},{n:"Juma John",adm:"F3-002"},{n:"Neema Peter",adm:"F3-003"},{n:"Baraka Musa",adm:"F3-004"},{n:"Zawadi Paul",adm:"F3-005"}],
+"Form 4":[{n:"Amina Ali",adm:"F4-001"},{n:"Juma John",adm:"F4-002"},{n:"Neema Peter",adm:"F4-003"},{n:"Baraka Musa",adm:"F4-004"},{n:"Zawadi Paul",adm:"F4-005"}]
+};
 let marks=JSON.parse(localStorage.getItem('marks')||'[]');
+let fees=JSON.parse(localStorage.getItem('fees')||'[]');
 function login(){
-let n=document.getElementById('name').value, p=document.getElementById('phone').value, r=document.getElementById('role').value, f=document.getElementById('form').value;
-if(!n||!p){alert('Jaza Jina na Adm No / Simu');return;}
-localStorage.setItem('user',JSON.stringify({n,p,r,f})); showDash();
+let n=document.getElementById('name').value, a=document.getElementById('adm').value, r=document.getElementById('role').value, f=document.getElementById('form').value;
+if(!n||!a){alert('Jaza Jina na Admission No / Staff No');return;}
+localStorage.setItem('user',JSON.stringify({n,a,r,f})); showDash();
 }
 function showDash(){
 let u=JSON.parse(localStorage.getItem('user')||'null'); if(!u) return;
 document.getElementById('loginBox').style.display='none';
 document.getElementById('dash').style.display='block';
 document.getElementById('welcome').innerText='Karibu '+u.n+' - '+u.r+' - '+u.f;
-if(u.r=='Mwalimu') document.getElementById('teacherBox').style.display='block';
-if(u.r=='Mzazi') document.getElementById('info').innerText='Mtoto: '+u.n+' - '+u.f+' | Ada: Amemaliza | Nafasi: 3/40';
-if(u.r=='Shule') document.getElementById('info').innerText='Shule - '+u.f+' | Wanafunzi: 120 | Ufaulu: 85%';
-if(u.r=='Parokia') document.getElementById('info').innerText='Parokia - Shule 3 - Wanafunzi 350 - '+u.f;
+document.getElementById('myAdm').innerText='Admission / Staff No: '+u.a;
+if(u.r=='Mwalimu'){document.getElementById('teacherBox').style.display='block'; fillStudents(u.f); document.getElementById('info').innerText='Wewe ni Mwalimu - Chagua jina kwenye list, weka alama tu';}
+if(u.r=='Mwanafunzi') document.getElementById('info').innerText='Wewe ni Mwanafunzi - Angalia matokeo yako hapa chini';
+if(u.r=='Mzazi') document.getElementById('info').innerText='Wewe ni Mzazi - Angalia matokeo na ada ya mtoto wako';
+if(u.r=='Mwasibu'){document.getElementById('accBox').style.display='block'; fillAcc(u.f); document.getElementById('info').innerText='Wewe ni Mwasibu - Angalia na weka Ada';}
+if(u.r=='Mkuu wa Shule') document.getElementById('info').innerText='Wewe ni Mkuu wa Shule - Unaona shule nzima: Walimu, Wanafunzi, Ada, Matokeo';
+if(u.r=='Parokia') document.getElementById('info').innerText='Wewe ni Parokia - Unaona Shule zote 3, Wanafunzi 350, Matokeo na Ada';
 render();
 }
+function fillStudents(f){
+let sel=document.getElementById('studentSelect'); sel.innerHTML='';
+students[f].forEach(s=>{let o=document.createElement('option'); o.value=s.n+'|'+s.adm; o.text=s.n+' - '+s.adm; sel.appendChild(o);}); showAdm();
+}
+function showAdm(){let v=document.getElementById('studentSelect').value; document.getElementById('selAdm').innerText='Umechagua: '+v;}
+function fillAcc(f){let sel=document.getElementById('accStudent'); sel.innerHTML=''; students[f].forEach(s=>{let o=document.createElement('option'); o.value=s.n+'|'+s.adm; o.text=s.n+' - '+s.adm; sel.appendChild(o);});}
 function saveMark(){
-let sn=document.getElementById('sName').value, sm=document.getElementById('sMark').value, sub=document.getElementById('subject').value, f=document.getElementById('form').value;
-if(!sn||!sm){alert('Jaza jina na alama');return;}
-marks.push({n:sn,m:sm,s:sub,f:f}); localStorage.setItem('marks',JSON.stringify(marks));
-alert('Imetumwa kwa Mzazi, Shule na Parokia!'); render();
+let v=document.getElementById('studentSelect').value, sm=document.getElementById('sMark').value, sub=document.getElementById('subject').value, u=JSON.parse(localStorage.getItem('user'));
+if(!sm){alert('Weka alama');return;}
+marks.push({n:v,s:sub,m:sm,f:u.f,by:u.n}); localStorage.setItem('marks',JSON.stringify(marks)); alert('Imetumwa kwa Mzazi, Mkuu na Parokia!'); render();
+}
+function saveFee(){
+let v=document.getElementById('accStudent').value, st=document.getElementById('feeStatus').value;
+fees.push({n:v,st:st}); localStorage.setItem('fees',JSON.stringify(fees)); alert('Ada imerekodiwa!'); render();
 }
 function render(){
-let h='<h4>Matokeo</h4>'; marks.forEach(x=>{h+='<p>'+x.n+' - '+x.f+' - '+x.s+': '+x.m+'</p>'});
-if(marks.length==0) h+='<p>Hakuna alama bado</p>'; document.getElementById('list').innerHTML=h;
+let h='<h4>Matokeo</h4><table><tr><th>Mwanafunzi</th><th>Somo</th><th>Alama</th></tr>';
+marks.forEach(x=>{h+='<tr><td>'+x.n+'</td><td>'+x.s+'</td><td>'+x.m+'</td></tr>'});
+h+='</table><h4>Ada</h4>'; fees.forEach(x=>{h+='<p>'+x.n+' - '+x.st+'</p>'});
+if(marks.length==0) h+='<p>Hakuna alama bado</p>';
+document.getElementById('list').innerHTML=h;
 }
 function logout(){localStorage.removeItem('user'); location.reload();}
 showDash();
